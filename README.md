@@ -39,27 +39,29 @@ No install step, environment variables or configuration files are needed.
 
 ## Usage
 
-`fConnectCircles.py` has no command-line interface and no `__main__` block, so
-running `python fConnectCircles.py` does nothing. Import the function and call
-it. Run these from the repository root so the import resolves:
+Run the demo from the repository root. It draws two circles and waits until you
+close the window:
 
 ```sh
-python -c "from fConnectCircles import connectcircles; connectcircles(0, 0, 1, 5, 3, 2)"
+python fConnectCircles.py
 ```
 
-or from your own script:
+Or call the function from your own script:
 
 ```python
+import turtle
+
 from fConnectCircles import connectcircles
 
 connectcircles(0, 0, 1, 5, 3, 2)
+connectcircles(-8, -6, 2, 4, -8, 1)
+turtle.done()
 ```
 
-The call opens a turtle window, draws immediately (the turtle is hidden and
-the speed is set to 0, the fastest setting), and then blocks in `turtle.done()`
-until you close the window.
+`connectcircles()` does not start the turtle event loop, so it can be called
+several times in one window. Call `turtle.done()` once you have finished drawing.
 
-### `connectcircles(x0, y0, r0, x1, y1, r1)`
+### `connectcircles(x0, y0, r0, x1, y1, r1, scale=20)`
 
 Both radii must be greater than zero and the circles must be fully apart.
 Zero or negative radii, and circles that touch, overlap or are nested, raise
@@ -73,10 +75,9 @@ arguments and returns `((xa, ya), (xb, yb))`.
 | `x1`, `y1` | Centre of the second circle |
 | `r1` | Radius of the second circle |
 
-Values are in abstract units. Each unit is drawn as 20 pixels (the `scale`
-variable inside `connectcircles()`), and the origin `(0, 0)` is the centre of
-the turtle window, with y increasing upwards. Change `scale` in
-`fConnectCircles.py` to zoom the drawing in or out.
+Values are in abstract units. Each unit is drawn as `scale` pixels, 20 by
+default, and the origin `(0, 0)` is the centre of the turtle window, with y
+increasing upwards. Pass a smaller `scale` to fit larger coordinates.
 
 Example: `connectcircles(0, 0, 1, 5, 0, 1)` draws a circle of radius 20 px at
 the origin, a circle of radius 20 px centred at x = 100 px, and a horizontal
@@ -92,7 +93,7 @@ python -m unittest
 
 ```
 drawing/
-  fConnectCircles.py   the whole program: connectcircles() and its geometry
+  fConnectCircles.py   the whole program: drawing, geometry and demo
   test_fConnectCircles.py  unit tests
   README.md            this file
   .gitignore           standard Python ignore rules
@@ -102,16 +103,9 @@ drawing/
 
 These follow from how the code is written:
 
-- The function ends with `turtle.done()`, which blocks until the window is
-  closed. Calling `connectcircles()` again after the window has been closed
-  raises `turtle.Terminator`; a further call after that opens a new window
-  (with the window closed between calls, successive calls alternate between
-  failing and working). Running it more than once per Python process is
-  therefore awkward.
 - It draws with the shared default `turtle` module state, not its own turtle.
   Each circle is started at the point directly below its centre, which only
   yields a correctly centred circle when the turtle is heading east (heading
   0, the default); if you rotate the turtle before calling it, the circles are
   drawn off-centre. The call also leaves the shared turtle hidden and at
   speed 0.
-- The scale of 20 pixels per unit is hard-coded and is not a parameter.

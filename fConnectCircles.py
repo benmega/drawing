@@ -20,11 +20,14 @@ def connector_endpoints(x0, y0, r0, x1, y1, r1):
     return ((x0 + r0 * ux, y0 + r0 * uy), (x1 - r1 * ux, y1 - r1 * uy))
 
 
-def connectcircles(x0, y0, r0, x1, y1, r1):
-    """Uses turtle to draw the shortest possible line connecting two circles"""
+def connectcircles(x0, y0, r0, x1, y1, r1, scale=20):
+    """Uses turtle to draw the shortest possible line connecting two circles
+
+    scale is the number of pixels per unit. The caller owns the event loop:
+    call turtle.done() when all drawing is finished.
+    """
     import turtle  # imported here so the geometry works without tkinter
 
-    scale = 20
     (xa, ya), (xb, yb) = connector_endpoints(x0, y0, r0, x1, y1, r1)
 
     turtle.speed(0)
@@ -44,4 +47,15 @@ def connectcircles(x0, y0, r0, x1, y1, r1):
     turtle.goto(x1 * scale, y1 * scale - r1 * scale)
     turtle.pendown()
     turtle.circle(r1 * scale)  # draw second circle
+
+
+def main():
+    """Draw a sample pair of circles and wait for the window to be closed"""
+    import turtle
+
+    connectcircles(0, 0, 1, 5, 3, 2)
     turtle.done()
+
+
+if __name__ == "__main__":
+    main()

@@ -80,6 +80,22 @@ class ConnectCirclesTest(unittest.TestCase):
                 fConnectCircles.connectcircles(0, 0, 3, 2, 0, 3)
         self.assertEqual(pen.mock_calls, [])
 
+    def test_leaves_the_event_loop_to_the_caller(self):
+        with fake_turtle() as pen:
+            fConnectCircles.connectcircles(0, 0, 1, 5, 0, 1)
+            fConnectCircles.connectcircles(0, 3, 1, 5, 3, 1)
+        pen.done.assert_not_called()
+
+    def test_scale(self):
+        with fake_turtle() as pen:
+            fConnectCircles.connectcircles(0, 0, 1, 5, 0, 1, scale=10)
+        pen.goto.assert_any_call(40, 0)
+
+    def test_main_runs_the_event_loop_once(self):
+        with fake_turtle() as pen:
+            fConnectCircles.main()
+        pen.done.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()
