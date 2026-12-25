@@ -61,6 +61,9 @@ turtle.done()
 `connectcircles()` does not start the turtle event loop, so it can be called
 several times in one window. Call `turtle.done()` once you have finished drawing.
 
+It draws with the shared default turtle and puts that turtle's position, heading,
+speed, visibility and pen state back afterwards.
+
 ### `connectcircles(x0, y0, r0, x1, y1, r1, scale=20)`
 
 Both radii must be greater than zero and the circles must be fully apart.
@@ -98,14 +101,3 @@ drawing/
   README.md            this file
   .gitignore           standard Python ignore rules
 ```
-
-## Known limitations
-
-These follow from how the code is written:
-
-- It draws with the shared default `turtle` module state, not its own turtle.
-  Each circle is started at the point directly below its centre, which only
-  yields a correctly centred circle when the turtle is heading east (heading
-  0, the default); if you rotate the turtle before calling it, the circles are
-  drawn off-centre. The call also leaves the shared turtle hidden and at
-  speed 0.

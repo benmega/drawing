@@ -25,6 +25,71 @@ class ImportTest(unittest.TestCase):
                        cwd=Path(__file__).parent)
 
 
+class FakePen:
+    """Stands in for the turtle module and records where circles land"""
+
+    def __init__(self, heading=0, speed=3, visible=True, down=True):
+        self.pos, self.angle, self.rate = (7, 8), heading, speed
+        self.visible, self.down = visible, down
+        self.centres = []
+
+    def state(self):
+        return self.pos, self.angle, self.rate, self.visible, self.down
+
+    def position(self):
+        return self.pos
+
+    def heading(self):
+        return self.angle
+
+    def setheading(self, angle):
+        self.angle = angle
+
+    def speed(self, rate=None):
+        if rate is None:
+            return self.rate
+        self.rate = rate
+
+    def isvisible(self):
+        return self.visible
+
+    def showturtle(self):
+        self.visible = True
+
+    def hideturtle(self):
+        self.visible = False
+
+    def isdown(self):
+        return self.down
+
+    def pendown(self):
+        self.down = True
+
+    def penup(self):
+        self.down = False
+
+    def goto(self, x, y=None):
+        self.pos = x if y is None else (x, y)
+
+    def circle(self, radius):
+        # The centre is radius units to the left of the heading
+        left = math.radians(self.angle + 90)
+        self.centres.append((round(self.pos[0] + radius * math.cos(left), 6),
+                             round(self.pos[1] + radius * math.sin(left), 6)))
+
+
+class TurtleStateTest(unittest.TestCase):
+    def test_rotated_turtle_draws_centred_and_is_restored(self):
+        for kwargs in ({"heading": 90}, {"heading": 217, "speed": 0,
+                                         "visible": False, "down": False}):
+            pen = FakePen(**kwargs)
+            before = pen.state()
+            with mock.patch.dict(sys.modules, {"turtle": pen}):
+                fConnectCircles.connectcircles(0, 0, 1, 5, 3, 2)
+            self.assertEqual(pen.centres, [(0, 0), (100, 60)])
+            self.assertEqual(pen.state(), before)
+
+
 class ConnectorEndpointsTest(unittest.TestCase):
     def assertEnds(self, args, expected):
         ends = connector_endpoints(*args)

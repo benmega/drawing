@@ -30,9 +30,17 @@ def connectcircles(x0, y0, r0, x1, y1, r1, scale=20):
 
     (xa, ya), (xb, yb) = connector_endpoints(x0, y0, r0, x1, y1, r1)
 
+    # Remember the shared turtle's state so it can be put back afterwards
+    position = turtle.position()
+    heading = turtle.heading()
+    speed = turtle.speed()
+    visible = turtle.isvisible()
+    pen_down = turtle.isdown()
+
     turtle.speed(0)
     turtle.hideturtle()
     turtle.penup()
+    turtle.setheading(0)  # circle() only centres correctly when facing east
 
     turtle.goto(x0 * scale, y0 * scale - r0 * scale)
     turtle.pendown()
@@ -47,6 +55,15 @@ def connectcircles(x0, y0, r0, x1, y1, r1, scale=20):
     turtle.goto(x1 * scale, y1 * scale - r1 * scale)
     turtle.pendown()
     turtle.circle(r1 * scale)  # draw second circle
+    turtle.penup()
+
+    turtle.goto(position)
+    turtle.setheading(heading)
+    turtle.speed(speed)
+    if visible:
+        turtle.showturtle()
+    if pen_down:
+        turtle.pendown()
 
 
 def main():
