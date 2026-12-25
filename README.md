@@ -12,8 +12,9 @@ of the circles).
 
 - Draws two circles from their centre coordinates and radii.
 - Draws the shortest connecting line between the two circles.
-- Argument order does not matter: if the second circle is to the left of the
-  first, the two are swapped internally.
+- Works for any arrangement, including vertically stacked circles, and in either
+  argument order.
+- `connector_endpoints()` returns the two ends of the line without drawing.
 
 ## Requirements
 
@@ -60,6 +61,11 @@ until you close the window.
 
 ### `connectcircles(x0, y0, r0, x1, y1, r1)`
 
+Both radii must be greater than zero and the circles must be fully apart.
+Zero or negative radii, and circles that touch, overlap or are nested, raise
+`ValueError` before anything is drawn. `connector_endpoints()` takes the same
+arguments and returns `((xa, ya), (xb, yb))`.
+
 | Argument | Meaning |
 | --- | --- |
 | `x0`, `y0` | Centre of the first circle |
@@ -76,11 +82,18 @@ Example: `connectcircles(0, 0, 1, 5, 0, 1)` draws a circle of radius 20 px at
 the origin, a circle of radius 20 px centred at x = 100 px, and a horizontal
 line from x = 20 px to x = 80 px between them.
 
+## Tests
+
+```sh
+python -m unittest
+```
+
 ## Project structure
 
 ```
 drawing/
   fConnectCircles.py   the whole program: connectcircles() and its geometry
+  test_fConnectCircles.py  unit tests
   README.md            this file
   .gitignore           standard Python ignore rules
 ```
@@ -89,18 +102,6 @@ drawing/
 
 These follow from how the code is written:
 
-- The two circles should be disjoint (not overlapping, touching or nested). For
-  overlapping or nested circles the drawn line is not a meaningful connection,
-  and for touching circles it has zero length.
-- The two centres must have different x values. The code computes the slope
-  `(y1 - y0) / (x1 - x0)`, so equal x values (a vertical arrangement) raise
-  `ZeroDivisionError`.
-- Centres whose x values are almost, but not exactly, equal (for example
-  `0.1 + 0.2` and `0.3`) make the slope huge, and floating-point error then
-  makes the result unreliable. Depending on the other arguments, the function
-  draws a wrong line (for example one that ends at a circle's centre instead of
-  its edge), draws a line that runs far off-screen, or raises
-  `ValueError: math domain error`.
 - The function ends with `turtle.done()`, which blocks until the window is
   closed. Calling `connectcircles()` again after the window has been closed
   raises `turtle.Terminator`; a further call after that opens a new window
@@ -114,4 +115,3 @@ These follow from how the code is written:
   drawn off-centre. The call also leaves the shared turtle hidden and at
   speed 0.
 - The scale of 20 pixels per unit is hard-coded and is not a parameter.
-- There are no tests.
