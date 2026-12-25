@@ -1,4 +1,3 @@
-import turtle
 import math
 
 
@@ -23,6 +22,8 @@ def connector_endpoints(x0, y0, r0, x1, y1, r1):
 
 def connectcircles(x0, y0, r0, x1, y1, r1):
     """Uses turtle to draw the shortest possible line connecting two circles"""
+    import turtle  # imported here so the geometry works without tkinter
+
     scale = 20
     (xa, ya), (xb, yb) = connector_endpoints(x0, y0, r0, x1, y1, r1)
 

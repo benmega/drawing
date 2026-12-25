@@ -1,9 +1,28 @@
+import contextlib
 import math
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import fConnectCircles
 from fConnectCircles import connector_endpoints
+
+
+@contextlib.contextmanager
+def fake_turtle():
+    pen = mock.MagicMock()
+    with mock.patch.dict(sys.modules, {"turtle": pen}):
+        yield pen
+
+
+class ImportTest(unittest.TestCase):
+    def test_imports_without_tkinter(self):
+        code = ("import sys; sys.modules['tkinter'] = None; "
+                "import fConnectCircles")
+        subprocess.run([sys.executable, "-c", code], check=True,
+                       cwd=Path(__file__).parent)
 
 
 class ConnectorEndpointsTest(unittest.TestCase):
@@ -50,13 +69,13 @@ class ConnectorEndpointsTest(unittest.TestCase):
 
 class ConnectCirclesTest(unittest.TestCase):
     def test_draws_the_computed_line(self):
-        with mock.patch.object(fConnectCircles, "turtle") as pen:
+        with fake_turtle() as pen:
             fConnectCircles.connectcircles(0, 0, 1, 0, 5, 1)
         pen.goto.assert_any_call(0, 20)
         pen.goto.assert_any_call(0, 80)
 
     def test_invalid_input_draws_nothing(self):
-        with mock.patch.object(fConnectCircles, "turtle") as pen:
+        with fake_turtle() as pen:
             with self.assertRaises(ValueError):
                 fConnectCircles.connectcircles(0, 0, 3, 2, 0, 3)
         self.assertEqual(pen.mock_calls, [])

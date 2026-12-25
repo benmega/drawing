@@ -25,8 +25,8 @@ of the circles).
 
 There are no third-party packages. The code imports only `turtle` and `math`
 from the standard library, so there is no `requirements.txt` or other manifest.
-Because `import turtle` is at module level, importing `fConnectCircles` also
-fails if `tkinter` is not installed.
+`turtle` is imported only when something is drawn, so `connector_endpoints()`
+and the tests work without `tkinter`.
 
 ## Setup
 
