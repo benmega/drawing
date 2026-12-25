@@ -2,11 +2,10 @@
 
 Fun Drawing with Turtle!
 
-A tiny Python graphics toy built on the standard-library `turtle` module. It
-currently contains a single function, `connectcircles()`, which opens a turtle
-window, draws two circles, and draws the shortest straight line connecting them
-(the segment along the line through the two centres, between the nearest points
-of the circles).
+A tiny Python graphics toy built on the standard-library `turtle` module. Its
+`connectcircles()` function draws two circles in a turtle window, then draws the
+shortest straight line connecting them: the segment along the line through the
+two centres, between the nearest points of the circles.
 
 ## Features
 
